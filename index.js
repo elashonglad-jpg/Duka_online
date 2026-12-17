@@ -4,6 +4,8 @@ import pool from './Db/db.js';
 import dotenv from "dotenv"
 dotenv.config()
 
+import userRoutes from "./Routes/user.routes.js"
+
 /*
 import productRoute from './Routes/product.routes.js';
 import userRoutes from "./Routes/user.routes.js"
@@ -13,11 +15,15 @@ import orderRoute from "./Routes/orders.routes.js"*/
 //import database from "./Db/database.js"
 //console.log(database.users)  
 
-const PORT = process.env.PORT
+const PORT = process.env.PORT    
 
+
+  
 const app = express();
 //middleware
 app.use(express.json())//this is an express inbuilt method for reading json date.
+
+app.use("/users", userRoutes)
 /*
 app.use("/products", productRoute)
 app.use("/users", userRoutes)
@@ -40,7 +46,7 @@ const startSever = async () => {
         console.log(chalk.green("Postgress connected successfully"))
           
         app.listen(PORT, ()=> {
-    console.log(chalk.green("server is running on http://localhost:3001"))
+    console.log(chalk.green(`server is running on http://localhost:${PORT}`))   
 })
     
     } catch (error) {
@@ -56,14 +62,10 @@ startSever()
 
 
 
-app.listen(3001, ()=> {
-    console.log(chalk.green("server is running on http://localhost:3001"))
-})
 
 //httplocalhost:3001/products/add
 
   
-
 
 /*
 //Mock Database of products

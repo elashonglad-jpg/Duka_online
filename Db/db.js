@@ -6,8 +6,8 @@ dotenv.config();
 
 //declare and initializa our connection pool
 const { Pool } = pg
-console.log(`db password ${process.env.DB_PASSWORD}`)
-console.log(typeof(process.env.DB_PASSWORD))
+//console.log(`db password ${process.env.DB_PASSWORD}`)
+//console.log(typeof(process.env.DB_PASSWORD))
 const pool =  new Pool({
     host:process.env.DB_HOST,
     user: process.env.DB_USER,

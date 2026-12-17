@@ -1,50 +1,76 @@
-import database from "../Db/database.js";
-const users = database.users
+import pool from "../Db/db.js"
+import bcrypt from "bcryptjs";
+
+//import database from "../Db/database.js";
+//const users = database.users
 
 //get all users
-export const getAllUsers = (req, res) => {
-    return res.json(users)
-}
+export const getAllUsers = async (req, res) => {
+    try {
+         const result = await pool.query(` SELECT * FROM users  `);
+         return res.json(result.rows)
+
+    } catch (error) {
+        return res.status(400).json({"error": `An error occured ${error.Message}`})
+    
+    }    
+    }
+   
+    
+
 
 //get user profile
-export const getUserProfile = (req, res) => {
+export const getUserProfile =  async(req, res) => {
     //user id
     const { id } = req.params
     //find the user
-    const user = users.find((u) => u.id === Number(id))
-    //check iduser exist
-    if(!user){
-        return res.status(404).json({error:"user not found"})
+    const result = await pool.query(
+        `SELECT * FROM users WHERE userid = $1`,[id] )
+    //const user = users.find((u) => u.id === Number(id))
+    //check if user exists
+    if (result.rows.length === 0) {
+        return res.status(404).json({error:"User not found"})
     }
     //if exist return the user profile
-    return res.json(user)
+    return res.json(result.rows[0])
 }
 
 //get user by role
-export const getUsersByRole = (req,res) => {
+export const getUsersByRole = async (req,res) => {
     const { role } = req.params
-    const usersByRole = users.filter((u) => u.role === role)
-    return res.json(usersByRole)
+    //const usersByRole = users.filter((u) => u.role === role)
+    const result = await pool.query(
+        `SELECT * FROM users WHERE role =$1`,[role])
+        if(result.rows.length === 0) {
+            return res.status(400).json({
+                "error": `role of ${role} does not exixt`
+            })
+        }
+    return res.json(result.rows)
 }
 
 //add new user
-export const addUser = (req, res) =>{
-    const {fullname, email, role, is_active} = req.body;
-    if (!fullname || !role || !email || !is_active ){
+export const addUser = async (req, res) =>{
+    const {username, fullname, email, password, role} = req.body;
+    //field validation
+    if ( !username || !fullname || !email || !password || !role ) {
         return res.status(404).json({error: "All fields are required!!"})
     }
-    const newUser = {
-        id: users.length++,
-        fullname,
-        email,
-        role,
-        is_active
-    }
+    //hashing the password
+    const hashedPassword = await bcrypt.hash(password, 12);
+    
 
-    users.push(newUser);
+    const result = await pool.query(
+        `INSERT INTO users (username, fullname, email, password, role)
+        VALUES($1, $2, $3, $4, $5)
+        RETURNING *`, [username, fullname, email, password, role]
+    )
+
+
+    //users.push(newUser);
     return res.status(201).json({
         Message: "User was added succesfully!!",
-        users
+        "result": result.rows[0]
     })
 }
 
