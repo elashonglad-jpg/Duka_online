@@ -1,4 +1,8 @@
-import pool from "../Db/db.js"
+import { getAllUserServices,
+         getUserProfileService,
+         getUsersByRoleService } 
+          from "../services/userService.js";
+
 import bcrypt from "bcryptjs";
 
 //import database from "../Db/database.js";
@@ -7,7 +11,9 @@ import bcrypt from "bcryptjs";
 //get all users
 export const getAllUsers = async (req, res) => {
     try {
-         const result = await pool.query(` SELECT * FROM users  `);
+        const users = await getAllUserServices()
+        return res.status(200).json({"Message": "Success", "users": users})
+         //const result = await pool.query(` SELECT * FROM users  `);
          return res.json(result.rows)
 
     } catch (error) {
@@ -16,37 +22,61 @@ export const getAllUsers = async (req, res) => {
     }    
     }
    
-    
+
 
 
 //get user profile
 export const getUserProfile =  async(req, res) => {
-    //user id
+    try {
+         //user id
     const { id } = req.params
+    const UserProfile = await getUserProfileService(id)
+    return res.status(200).json({"message": "success", "profile": UserProfile})
     //find the user
-    const result = await pool.query(
-        `SELECT * FROM users WHERE userid = $1`,[id] )
+        
+    } catch (error) {
+        console.log.status(400).json({"message": "Failed", "error": error})
+        
+    }
+   
+
+    /*const result = await pool.query(
+        `SELECT * FROM users WHERE userid = $1`,[id] )*/
+
     //const user = users.find((u) => u.id === Number(id))
     //check if user exists
-    if (result.rows.length === 0) {
+
+    /*if (result.rows.length === 0) {
         return res.status(404).json({error:"User not found"})
-    }
+    }*/
     //if exist return the user profile
     return res.json(result.rows[0])
 }
 
 //get user by role
 export const getUsersByRole = async (req,res) => {
-    const { role } = req.params
+    
+    try {
+        const { role } = req.params
+        const users = await getUsersByRoleService(role)
+        return res.status(200).json({"message": "success", "users": users})
+        
+    } catch (error) {
+        console.log(error)
+        return res.status(400).json({"message": "Failed", "error": error})
+        
+    }
     //const usersByRole = users.filter((u) => u.role === role)
-    const result = await pool.query(
-        `SELECT * FROM users WHERE role =$1`,[role])
+    
+    /*const result = await pool.query(
+        `SELECT * FROM users WHERE role =$1`,[role])*/
+
         if(result.rows.length === 0) {
             return res.status(400).json({
                 "error": `role of ${role} does not exixt`
             })
         }
-    return res.json(result.rows)
+    //return res.json(result.rows)
 }
 
 //add new user
@@ -58,7 +88,7 @@ export const addUser = async (req, res) =>{
     }
     //hashing the password
     const hashedPassword = await bcrypt.hash(password, 12);
-    
+
 
     const result = await pool.query(
         `INSERT INTO users (username, fullname, email, password, role)
